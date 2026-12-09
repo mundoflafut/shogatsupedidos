@@ -1,0 +1,8 @@
+# NAO enviar dados, senhas nem chaves ao GitHub
+data/*.json
+!data/.gitkeep
+node_modules/
+.env
+*.log
+print-agent/config.json
+print-agent/node_modules/

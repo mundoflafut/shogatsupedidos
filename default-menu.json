@@ -1,0 +1,655 @@
+[
+  {
+    "id": "combinados",
+    "icon": "🍣",
+    "title": "COMBINADOS",
+    "note": "",
+    "items": [
+      {
+        "name": "COMBO ESPECIAL – 20 PEÇAS",
+        "desc": "Seleção especial com 4 sashimis de salmão, 2 sushis de camarão, 6 Hot Filadélfia, 4 uramakis Filadélfia e 4 Ice Filadélfia.",
+        "price": 58.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202607070354_Q664_i.jpg"
+      },
+      {
+        "name": "RODÍZIO MASTER",
+        "desc": "Experiência completa com sashimis de salmão, haddock e peixe branco, Salmão Ice, Skin Roll, Filadélfia Roll, Hot Filadélfia, tempuras de camarão, harumaki de camarão, anéis de lula, Tako, Tori, Hot Kyuubi, yakisoba do dia, camarão ao alho e óleo e sobremesas.",
+        "price": 159.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202604081711_16E3_i.jpg"
+      },
+      {
+        "name": "COMBO EXPLOSÃO DE SALMÃO – 22 PEÇAS",
+        "desc": "Combinação com 4 sashimis de salmão, 4 Joes de salmão, 6 Hot Filadélfia e 8 uramakis Filadélfia.",
+        "price": 67.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202605291334_0E7X_i.jpg"
+      },
+      {
+        "name": "COMBINADO KYOTO – 50 UNIDADES",
+        "desc": "50 unidades reunindo 10 Sushi Skin Lemon, 20 Hot Filadélfia, 10 Tartares Skin e 10 Tartares de Salmão.",
+        "price": 132.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202404100101_T064_i.jpg"
+      },
+      {
+        "name": "COMBINADO SALMÃO ESPECIAL – 25 PEÇAS",
+        "desc": "25 peças com 5 sashimis de salmão, 5 uramakis Filadélfia, 5 Hot Filadélfia, 5 Joes e 5 Salmões Ice.",
+        "price": 84.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202505040222_N135_.jpeg"
+      },
+      {
+        "name": "COMBINADO NIRÁ – 20 PEÇAS",
+        "desc": "20 peças com 4 sashimis de salmão, 4 uramakis Filadélfia, 4 Tartares Skin, 4 Hot Filadélfia e 4 Hot Nana com Chocolate.",
+        "price": 58.8,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202404100040_G48O_i.jpg"
+      },
+      {
+        "name": "COMBINADO SAKURA – 21 PEÇAS",
+        "desc": "21 peças com 4 sashimis de salmão, 5 Sushi Skin Lemon, 4 Califórnias, 6 Hot Filadélfia e 2 Sweet Heart.",
+        "price": 59.8,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202404100036_JBA2_i.jpg"
+      },
+      {
+        "name": "PREMIUM FUSION – 24 PEÇAS",
+        "desc": "24 peças com 4 sashimis de salmão, 4 nigiris de salmão, 8 uramakis Filadélfia e 8 Hot Filadélfia.",
+        "price": 69.99,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202605291314_STF4_i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "combinados-especiais",
+    "icon": "🍣",
+    "title": "COMBINADOS ESPECIAIS",
+    "note": "",
+    "items": [
+      {
+        "name": "COMBINADO SUPER – 33 PEÇAS",
+        "desc": "33 peças com 16 sashimis, 6 sushis, 3 Tekka Maki, 2 Salmão Skin Roll, 2 Califórnias, 2 Hot Filadélfia e 2 camarões.",
+        "price": 89.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/201911211758_9VxL_c.jpg"
+      },
+      {
+        "name": "COMBINADO TÓQUIO – 50 PEÇAS",
+        "desc": "50 peças com 10 Hot Filadélfia, 10 Filadélfia Roll, 10 Salmão Maki, 10 Skin Roll, 5 sashimis de salmão e 5 sashimis de peixe branco.",
+        "price": 143.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202201262144_7C27_i.jpg"
+      },
+      {
+        "name": "COMBINADO SHOGATSU – 41 PEÇAS",
+        "desc": "41 peças com 20 sashimis, 8 sushis, 3 Tekka Maki, 2 Salmão Skin Roll, 2 Califórnias, 4 Hot Filadélfia e 2 camarões.",
+        "price": 106.1,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/201911211758_aM4t_c.png"
+      }
+    ]
+  },
+  {
+    "id": "sashimis-salmao",
+    "icon": "🐟",
+    "title": "SASHIMIS DE SALMÃO",
+    "note": "",
+    "items": [
+      {
+        "name": "SASHIMI SIMPLES",
+        "desc": "5 fatias de salmão fresco, cuidadosamente cortadas para preservar a textura e o sabor do peixe.",
+        "price": 22.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202101_EXab_.jpeg"
+      },
+      {
+        "name": "SASHIMI MINI",
+        "desc": "10 fatias de salmão fresco, com textura macia e sabor delicado.",
+        "price": 42.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202101_EXab_.jpeg"
+      },
+      {
+        "name": "SASHIMI EXTRA",
+        "desc": "15 fatias generosas de salmão fresco, cuidadosamente cortadas para uma experiência autêntica.",
+        "price": 63.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202102_3q6B_.jpeg"
+      },
+      {
+        "name": "SASHIMI SUPER",
+        "desc": "20 fatias de salmão fresco, ideal para compartilhar ou para os apaixonados por sashimi.",
+        "price": 83.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202101_EXab_.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "makimonos",
+    "icon": "🍱",
+    "title": "MAKIMONOS – 8 UNIDADES",
+    "note": "",
+    "items": [
+      {
+        "name": "HOT FILADÉLFIA ORIGINAL – SEM ARROZ",
+        "desc": "Salmão, queijo Filadélfia, alga e cebolinha, empanados na panko e fritos, sem arroz.",
+        "price": 31.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202404090018_PV4U_i.jpg"
+      },
+      {
+        "name": "HOT FILADÉLFIA TRADICIONAL",
+        "desc": "Arroz, salmão, queijo Filadélfia, alga e cebolinha, empanados na panko e fritos.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031053_L711_i.jpg"
+      },
+      {
+        "name": "SALMÃO MAKI",
+        "desc": "Salmão enrolado em alga, arroz e gergelim. Porção com 8 unidades.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031059_J3E3_i.jpg"
+      },
+      {
+        "name": "EBI MAKI",
+        "desc": "Camarão e pepino enrolados em alga, arroz e gergelim. Porção com 8 unidades.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031103_5AJ3_i.jpg"
+      },
+      {
+        "name": "CALIFÓRNIA",
+        "desc": "Manga, pepino e kani enrolados em alga, arroz e gergelim. Porção com 8 unidades.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031110_55I3_i.jpg"
+      },
+      {
+        "name": "SKIN ROLL",
+        "desc": "Casquinha de salmão grelhado, pepino, gergelim e cream cheese.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202404090020_7WVQ_i.jpg"
+      },
+      {
+        "name": "FILADÉLFIA ROLL",
+        "desc": "Salmão, cream cheese, cebolinha e gergelim, enrolados em arroz e alga. Porção com 8 unidades.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031124_4X1X_i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "temakis",
+    "icon": "🌯",
+    "title": "TEMAKIS",
+    "note": "",
+    "items": [
+      {
+        "name": "TEMAKI FILADÉLFIA TRADICIONAL",
+        "desc": "Salmão enrolado em alga, arroz, cream cheese, cebolinha e gergelim.",
+        "price": 29.8,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202211_7Q3o_f.png"
+      },
+      {
+        "name": "TEMAKI SALMÃO – SEM CREAM CHEESE",
+        "desc": "Salmão enrolado em alga, arroz, cebolinha e gergelim, sem cream cheese.",
+        "price": 28.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031152_17YE_i.jpg"
+      },
+      {
+        "name": "TEMAKI FILADÉLFIA ORIGINAL",
+        "desc": "Salmão enrolado em alga, cream cheese, cebolinha e gergelim.",
+        "price": 37.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202228_s29i_f.png"
+      },
+      {
+        "name": "TEMAKI CAMARÃO ORIGINAL – SEM ARROZ",
+        "desc": "Camarão grelhado enrolado em alga, com cream cheese, cebolinha e gergelim, sem arroz.",
+        "price": 36.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202251_ijCK_.jpeg"
+      },
+      {
+        "name": "TEMAKI CAMARÃO TRADICIONAL",
+        "desc": "Camarão grelhado enrolado em alga, com cream cheese, cebolinha e gergelim.",
+        "price": 32.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202251_ijCK_.jpeg"
+      },
+      {
+        "name": "TEMAKI FILADÉLFIA HOT",
+        "desc": "Salmão enrolado em alga, arroz, cream cheese, cebolinha e gergelim, empanado na panko e frito.",
+        "price": 33.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031024_7GNV_i.jpg"
+      },
+      {
+        "name": "TEMAKI HOT DE CAMARÃO",
+        "desc": "Camarão enrolado em alga, arroz, cream cheese, cebolinha e gergelim, empanado na panko.",
+        "price": 33.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202607300154_4M47_i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "sushis-salmao",
+    "icon": "🍣",
+    "title": "SUSHIS DE SALMÃO",
+    "note": "",
+    "items": [
+      {
+        "name": "SUSHI MINI",
+        "desc": "10 unidades de sushi de salmão, preparados com peixe fresco e arroz japonês.",
+        "price": 39.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202204_A2IA_.jpeg"
+      },
+      {
+        "name": "SUSHI EXTRA",
+        "desc": "15 unidades de sushi de salmão, preparados com peixe fresco e arroz japonês.",
+        "price": 59.8,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202205_18ju_.jpeg"
+      },
+      {
+        "name": "SUSHI SUPER",
+        "desc": "20 unidades de sushi de salmão, preparados com peixe fresco e arroz japonês.",
+        "price": 79.8,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202205_pFeH_.jpeg"
+      },
+      {
+        "name": "SUSHI MEGA",
+        "desc": "25 unidades de sushi de salmão, preparados com peixe fresco e arroz japonês.",
+        "price": 99.7,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202205_1h55_.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "entradas",
+    "icon": "🥢",
+    "title": "ENTRADAS",
+    "note": "",
+    "items": [
+      {
+        "name": "SUNOMONO COM KANI",
+        "desc": "Salada agridoce de pepino japonês e kani, leve, refrescante e delicadamente temperada.",
+        "price": 49.8,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/201911211739_MZxd_s.jpg",
+        "pricePrefix": "A partir de"
+      },
+      {
+        "name": "USSUZUKURI – 15 FATIAS",
+        "desc": "15 fatias finas de peixe branco ou salmão, servidas com molho ponzu.",
+        "price": 41.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202135_xx0T_.jpeg"
+      },
+      {
+        "name": "TORI TATSUTAAGUE – 3 ESPETINHOS",
+        "desc": "Filé de coxa de frango crocante, marinado no gengibre e alho e servido com nosso molho oriental.",
+        "price": 21.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020304_3M16_i.jpg"
+      },
+      {
+        "name": "TAKO KARAAGUE – 3 ESPETINHOS",
+        "desc": "Polvo japonês frito, marinado no gengibre e alho e servido com nosso molho oriental.",
+        "price": 25.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020309_8RO2_i.jpg"
+      },
+      {
+        "name": "TATAKI ESPECIAL – 10 PEÇAS",
+        "desc": "10 fatias de salmão selado no gergelim, temperadas com molho ponzu, cebolinha e gergelim.",
+        "price": 41.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202404090041_24FP_i.jpg"
+      },
+      {
+        "name": "SASHIMI MORNO – 10 PEÇAS",
+        "desc": "10 fatias de salmão fresco finalizadas com azeite quente e um delicado toque cítrico de limão.",
+        "price": 41.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020254_2826_i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "yakisobas",
+    "icon": "🍜",
+    "title": "YAKISOBAS",
+    "note": "",
+    "items": [
+      {
+        "name": "YAKISSOBA DE LEGUMES COM SHIMEJI ESPECIAL",
+        "desc": "Macarrão frito com shimeji, repolho roxo, repolho verde, brócolis, couve-flor, cebolinha e gergelim, finalizado com molho oriental artesanal.",
+        "price": 43.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020057_E13T_i.jpg"
+      },
+      {
+        "name": "YAKISSOBA DE FRANGO",
+        "desc": "Macarrão chinês com legumes e frango grelhado.",
+        "price": 43.5,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202211232218_QLB0_i.jpg"
+      },
+      {
+        "name": "YAKISSOBA DE CAMARÃO",
+        "desc": "Macarrão frito com camarão, repolho roxo, repolho verde, brócolis, couve-flor, cebolinha e gergelim, com molho oriental artesanal.",
+        "price": 58.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020039_MOY8_i.jpg"
+      },
+      {
+        "name": "YAKISSOBA DE LEGUMES TRADICIONAL",
+        "desc": "Macarrão frito com legumes selecionados e molho oriental.",
+        "price": 33.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020057_E13T_i.jpg"
+      },
+      {
+        "name": "YAKISSOBA DE FRUTOS DO MAR",
+        "desc": "Macarrão frito com lula, camarão e polvo, repolho roxo, repolho verde, brócolis, couve-flor, cebolinha e gergelim, com molho oriental artesanal.",
+        "price": 59.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305031218_1QO5_i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "teppan-yaki",
+    "icon": "🔥",
+    "title": "TEPPAN YAKI – GRELHADOS",
+    "note": "",
+    "items": [
+      {
+        "name": "TEPPAN YAKI FRANGO",
+        "desc": "Frango grelhado na chapa, acompanhado de legumes grelhados e molho oriental.",
+        "price": 44.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305020108_XD80_i.jpg"
+      },
+      {
+        "name": "TEPPAN YAKI SALMÃO",
+        "desc": "Salmão grelhado na chapa, acompanhado de legumes grelhados e molho oriental.",
+        "price": 75.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202127_BaMq_.jpeg"
+      },
+      {
+        "name": "TEPPAN YAKI TILÁPIA",
+        "desc": "Filé de peixe grelhado na chapa, acompanhado de legumes grelhados e molho oriental.",
+        "price": 62.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202305012334_8T12_i.jpg"
+      }
+    ]
+  },
+  {
+    "id": "pratos-orientais",
+    "icon": "🍚",
+    "title": "PRATOS ORIENTAIS – ACOMPANHA GOHAN",
+    "note": "",
+    "items": [
+      {
+        "name": "IKA ITAME",
+        "desc": "Lula refogada com pimenta chinesa e molho de ostras, acompanhada de arroz japonês temperado (Gohan).",
+        "price": 58.0,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202143_qdKb_.jpeg"
+      },
+      {
+        "name": "FRANGO XADREZ",
+        "desc": "Frango com cebola e pimentão em pequenos cubos, acompanhado de arroz branco.",
+        "price": 43.5,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202148_knOy_.jpeg"
+      },
+      {
+        "name": "FRANGO AGRIDOCE",
+        "desc": "Frango em cubos com cebola, pimentão e abacaxi ao molho agridoce, acompanhado de arroz japonês temperado (Gohan).",
+        "price": 43.5,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202011202200_UOhX_.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "sobremesas-harumaki",
+    "icon": "🍰",
+    "title": "🍰 SOBREMESAS",
+    "note": "HARUMAKIS • HOT´S • CHEESE CAKE",
+    "items": [
+      {
+        "name": "PETIT GÂTEAU COM SORVETE",
+        "desc": "Suflê quente de chocolate servido com sorvete de creme.",
+        "price": 25.9,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "HARUMAKI BANANA COM CHOCOLATE",
+        "desc": "2 unidades de massa crocante recheada com banana e ganache de chocolate.",
+        "price": 17.5,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "HARUMAKI ROMEU E JULIETA",
+        "desc": "2 unidades de massa crocante recheada com goiabada e queijo.",
+        "price": 17.5,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "HOTNANA",
+        "desc": "Hot frito recheado de banana com cobertura de chocolate.",
+        "price": 28.7,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "HARUMAKI DOCE DE LEITE COM AMEIXA",
+        "desc": "2 unidades de massa crocante recheada com ameixa e doce de leite.",
+        "price": 17.5,
+        "qty": "",
+        "badge": "",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "bebidas",
+    "icon": "🥤",
+    "title": "BEBIDAS",
+    "note": "",
+    "items": [
+      {
+        "name": "CERVEJA LONG NECK HEINEKEN",
+        "desc": "Cerveja Heineken em embalagem long neck.",
+        "price": 14.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202108261108_CQKE_i.jpg"
+      },
+      {
+        "name": "COCA-COLA EM LATA",
+        "desc": "Coca-Cola em lata.",
+        "price": 9.9,
+        "qty": "",
+        "badge": "",
+        "available": true,
+        "image": "https://static.ifood-static.com.br/image/upload/t_low/pratos/d49b46fd-fdfa-40ed-bec1-987e93e94550/202108261110_6556_i.jpg"
+      },
+      {
+        "name": "H2O 500ML",
+        "desc": "H2O em garrafa de 500 ml.",
+        "price": 10.9,
+        "qty": "",
+        "badge": "",
+        "available": true
+      }
+    ]
+  },
+  {
+    "id": "adicionais",
+    "icon": "➕",
+    "title": "➕ ADICIONAIS",
+    "note": "",
+    "items": [
+      {
+        "name": "ADICIONAL DE WASABI",
+        "desc": "Porção de wasabi de 50 g.",
+        "price": 6.0,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "ADICIONAL DE GENGIBRE",
+        "desc": "Porção de gengibre de 50 g.",
+        "price": 6.0,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "HASHI",
+        "desc": "Hashi — 1 unidade.",
+        "price": 2.99,
+        "qty": "",
+        "badge": "",
+        "available": true
+      },
+      {
+        "name": "CLIP ADAPTADOR DE HASHI",
+        "desc": "Clip adaptador de hashi — 1 unidade.",
+        "price": 1.99,
+        "qty": "",
+        "badge": "",
+        "available": true
+      }
+    ]
+  }
+]
