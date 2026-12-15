@@ -2395,6 +2395,8 @@ function serveStatic(req, res, pathname) {
 // problema específico da nota fiscal. Correção aditiva, não muda nenhuma rota existente: agora
 // qualquer erro não previsto responde com um JSON de erro normal (500) em vez de derrubar o
 // servidor — nenhum outro dispositivo/estação/impressão é afetado.
+// Integração NEXORO PDV <-> site (rotas /api/sync/*, protegidas por SYNC_KEY) — ver nexoro-sync.js
+const nexoroSync = require('./nexoro-sync')({ readJSON, writeJSON, ORDERS_FILE, readConfig, sendJSON, readBody, broadcast });
 const server = http.createServer(async (req, res) => {
   try {
     await handleRequest(req, res);
@@ -2419,6 +2421,9 @@ async function handleRequest(req, res) {
   const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = parsed.pathname;
   const query = Object.fromEntries(parsed.searchParams);
+
+  // NEXORO PDV: sincronização de pedidos/status (autenticada por X-Sync-Key)
+  if (pathname.startsWith('/api/sync/') && await nexoroSync.handle(req, res, pathname, query)) return;
 
   // v123 — admin-cardapio.html foi removido por ser apenas um atalho duplicado.
   // Mantemos a URL antiga funcionando para não quebrar favoritos/links antigos.
