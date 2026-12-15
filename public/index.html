@@ -528,6 +528,7 @@ button{cursor:pointer;font-family:'Jost',sans-serif;}
 .schedule-toggle-btn input{position:absolute;opacity:0;width:0;height:0;pointer-events:none;}
 .schedule-toggle-btn:has(input:checked), .schedule-toggle-btn.checked{background:var(--gold);color:#2a2015;box-shadow:0 4px 16px rgba(201,168,76,.35);}
 .place-btn:disabled{opacity:.7;cursor:not-allowed;box-shadow:none;}
+#place-btn{position:static !important;bottom:auto !important;margin:18px 0 calc(28px + env(safe-area-inset-bottom)) !important;}
 .btn-spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:btnSpin .7s linear infinite;}
 @keyframes btnSpin{to{transform:rotate(360deg);}}
 .place-btn:hover{background:var(--green-lt);}
@@ -1800,7 +1801,7 @@ const ACCOUNT_PANEL_TITLES = { history: 'Meus Pedidos', reservations: 'Reserva d
 function toggleAccountPanel(which) {
   const histP = document.getElementById('account-history-panel'), editP = document.getElementById('account-edit-panel'), loyP = document.getElementById('account-loyalty-panel'), resP = document.getElementById('account-reservations-panel');
   const showHist = which === 'history' && histP.style.display === 'none';
-  try { nxHistPinShow(!(customer && customer.token)); if (showHist && customer && customer.token) setTimeout(loadAccountHistory, 0); } catch (e) {}
+  try { nxPinUi(); if (showHist && customer && customer.token) setTimeout(loadAccountHistory, 0); if (which === 'reservations' && customer && customer.token) setTimeout(loadAccountReservations, 0); } catch (e) {}
   const showEdit = which === 'edit' && editP.style.display === 'none';
   const showLoy = which === 'loyalty' && loyP.style.display === 'none';
   const showRes = which === 'reservations' && resP.style.display === 'none';
@@ -1877,7 +1878,7 @@ async function loadAccountHistory() {
       listEl.innerHTML = `<p class="hint" style="color:var(--red-lt);">${esc(data.error||'Senha incorreta.')}</p>`; return;
     }
     if (data.token && customer && !customer.token) { customer.token = data.token; saveCustomerSession(); }
-    nxHistPinShow(!(customer && customer.token));
+    nxPinUi();
     if (!data.orders.length) { listEl.innerHTML = '<p class="hint">Você ainda não fez nenhum pedido.</p>'; return; }
     window.__nxHist = data.orders;
     const statusLabel = { novo:'🆕 Recebido', preparando:'👨‍🍳 Preparando', pronto:'🛵 A caminho / pronto', saiu:'🛵 A caminho', entregue:'✅ Entregue', cancelado:'⛔ Cancelado' };
@@ -1894,6 +1895,25 @@ async function loadAccountHistory() {
         </div>
       </div>`).join('');
   } catch (e) { listEl.innerHTML = '<p class="hint" style="color:var(--red-lt);">Erro de conexão.</p>'; }
+}
+function nxPinUi() {
+  const has = !!(customer && customer.token);
+  nxHistPinShow(!has);
+  const rp = document.getElementById('acc-reservations-pin');
+  if (rp) { const g = rp.closest('.form-group'); if (g) g.style.display = has ? 'none' : ''; }
+  const rb = document.querySelector('#account-reservations-panel button[onclick="loadAccountReservations()"]');
+  if (rb) rb.style.display = has ? 'none' : '';
+  const ep = document.getElementById('acc-edit-pin');
+  if (ep) { const g = ep.closest('.form-group'); if (g) g.style.display = has ? 'none' : ''; }
+}
+async function nxGetToken(pin) {
+  try {
+    if (!customer) return '';
+    const r = await fetch('/api/customer/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: customer.phone, pin }) });
+    const d = await r.json();
+    if (r.ok && d.customer && d.customer.token) { customer.token = d.customer.token; saveCustomerSession(); nxPinUi(); return d.customer.token; }
+  } catch (e) {}
+  return '';
 }
 function nxHistPinShow(show) {
   const pinEl = document.getElementById('acc-history-pin');
@@ -1959,11 +1979,14 @@ function reorderFromHistory(ix) {
 async function loadAccountReservations() {
   const pin = document.getElementById('acc-reservations-pin').value.trim();
   const listEl = document.getElementById('account-reservations-list');
-  if (!customer || pin.length !== 4) { listEl.innerHTML = '<p class="hint" style="color:var(--red-lt);">Digite sua senha de 4 dígitos.</p>'; return; }
+  const tok = customer && customer.token ? customer.token : '';
+  if (!customer || (!tok && pin.length !== 4)) { listEl.innerHTML = '<p class="hint" style="color:var(--red-lt);">Digite sua senha de 4 dígitos.</p>'; return; }
   listEl.innerHTML = '<p class="hint">Carregando...</p>';
   try {
-    const r = await fetch(`/api/customer/reservations?phone=${encodeURIComponent(customer.phone)}&pin=${encodeURIComponent(pin)}`);
+    const r = await fetch(`/api/customer/reservations?phone=${encodeURIComponent(customer.phone)}&${tok ? 'token=' + encodeURIComponent(tok) : 'pin=' + encodeURIComponent(pin)}`);
     const data = await r.json();
+    if (!r.ok && tok && r.status === 401) { customer.token = ''; saveCustomerSession(); nxPinUi(); }
+    if (r.ok && !tok && pin.length === 4) nxGetToken(pin);
     if (!r.ok) { listEl.innerHTML = `<p class="hint" style="color:var(--red-lt);">${esc(data.error||'Senha incorreta.')}</p>`; return; }
     if (!data.reservations.length) { listEl.innerHTML = '<p class="hint">Você ainda não fez nenhuma reserva.</p>'; return; }
     const statusInfo = {
@@ -2008,20 +2031,22 @@ async function saveAccountEdit() {
   const lastAddress = document.getElementById('acc-edit-address').value.trim();
   const pin = document.getElementById('acc-edit-pin').value.trim();
   const statusEl = document.getElementById('account-edit-status');
-  if (!customer || pin.length !== 4) { statusEl.textContent = 'Digite sua senha de 4 dígitos pra confirmar.'; return; }
+  const tok = customer && customer.token ? customer.token : '';
+  if (!customer || (!tok && pin.length !== 4)) { statusEl.textContent = 'Digite sua senha de 4 dígitos pra confirmar.'; return; }
   statusEl.textContent = '';
   try {
     const r = await fetch('/api/customer/update', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: customer.phone, pin, name, lastAddress })
+      body: JSON.stringify({ phone: customer.phone, pin, token: tok, name, lastAddress })
     });
     const data = await r.json();
-    if (!r.ok) { statusEl.textContent = data.error || 'Não foi possível salvar.'; return; }
+    if (!r.ok) { if (tok && r.status === 401) { customer.token = ''; saveCustomerSession(); nxPinUi(); } statusEl.textContent = data.error || 'Não foi possível salvar.'; return; }
+    if (!tok && pin.length === 4) nxGetToken(pin);
     customer = { ...customer, name: data.customer.name, lastAddress: data.customer.lastAddress };
     saveCustomerSession();
     updateAccountUI();
     document.getElementById('account-name-display').textContent = customer.name;
-    document.getElementById('acc-edit-pin').value = '';
+    { const ep = document.getElementById('acc-edit-pin'); if (ep) ep.value = ''; }
     statusEl.style.color = 'var(--green)';
     statusEl.textContent = '✅ Dados atualizados!';
   } catch (e) { statusEl.textContent = 'Erro de conexão.'; }
@@ -2784,6 +2809,29 @@ async function nxRefreshTracked(){
   if(currentOrderId) renderOrderTrackFloat();
 }
 setInterval(() => { if(trackedOrders.length > 1) nxRefreshTracked(); }, 10000);
+// Pedidos da CONTA: quem está logado vê no celular e no navegador os mesmos pedidos em andamento.
+let nxAcctBusy = false;
+async function nxSyncAccountOrders(){
+  if (nxAcctBusy || !customer || !customer.token) return;
+  nxAcctBusy = true;
+  try {
+    const r = await fetch(`/api/customer/orders?phone=${encodeURIComponent(customer.phone)}&token=${encodeURIComponent(customer.token)}&t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const have = new Set(trackedOrders.map(x => x.id));
+    const fresh = (d.orders || []).filter(o => o && o.id && !have.has(o.id) && o.status !== 'entregue' && o.status !== 'cancelado' && (Date.now() - Date.parse(o.createdAt || 0)) < 864e5);
+    if (!fresh.length) return;
+    const add = fresh.map(o => ({ id: o.id, status: o.status, ticket: o.ticketNumber || null,
+      snap: { name: o.name || customer.name || '', address: (typeof o.address === 'string' && o.address) ? o.address : (customer.lastAddress || ''), items: o.items || [], payMethod: o.payMethod, mode: o.mode, total: o.total, createdAt: o.createdAt },
+      data: o, t: Date.now() }));
+    trackedOrders = trackedOrders.concat(add).sort((a, b) => new Date((a.data || {}).createdAt || 0) - new Date((b.data || {}).createdAt || 0));
+    nxSaveSaved(trackedOrders.map(x => ({ id: x.id, snap: x.snap, t: x.t || Date.now() })));
+    if (!currentOrderId) await nxOpenTracked(trackedOrders[trackedOrders.length - 1].id); else nxRenderSwitch();
+    const fl = document.getElementById('order-track-float'); if (fl) fl.classList.add('visible');
+  } catch (e) {} finally { nxAcctBusy = false; }
+}
+setInterval(nxSyncAccountOrders, 20000);
+setTimeout(nxSyncAccountOrders, 2500);
 async function restoreActiveOrderTracking(){
   if(currentOrderId) return; // já tem um pedido "vivo" nessa mesma sessão (acabou de pedir agora)
   let list = nxLoadSaved(), saved = null;
@@ -4028,9 +4076,9 @@ function startTracking(id) {
   }, 1000);
 
   if (trackTimer) clearInterval(trackTimer);
-  trackTimer = setInterval(async () => {
+  const nxPoll = async () => {
     try {
-      const r = await fetch('/api/track/' + id);
+      const r = await fetch('/api/track/' + id + '?t=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) return;
       const data = await r.json();
       currentOrderStatus = data.status;
@@ -4065,10 +4113,20 @@ function startTracking(id) {
         reviewAutoTriggered = true;
         markReceived();
       }
-      if (data.status === 'entregue' || data.status === 'cancelado') { clearInterval(trackTimer); clearInterval(ssLiveTagTimer); }
+      ssSecsSinceUpdate = 0;
+      if (data.status === 'entregue' || data.status === 'cancelado') { clearInterval(trackTimer); clearInterval(ssLiveTagTimer); window.__nxPoll = null; }
     } catch (e) {}
-  }, 2000);
+  };
+  window.__nxPoll = nxPoll;
+  nxPoll();
+  trackTimer = setInterval(nxPoll, 2000);
 }
+// Celular pausa timers com a tela apagada / app em segundo plano: ao voltar, atualiza na hora.
+function nxWake() { try { if (document.visibilityState === 'hidden') return; nxSyncAccountOrders(); if (typeof window.__nxPoll === 'function') window.__nxPoll(); if (typeof nxRefreshTracked === 'function' && trackedOrders && trackedOrders.length) nxRefreshTracked(); } catch (e) {} }
+document.addEventListener('visibilitychange', nxWake);
+window.addEventListener('pageshow', nxWake);
+window.addEventListener('focus', nxWake);
+window.addEventListener('online', nxWake);
 
 // ═══════════════════════════════════════════
 // AVALIAÇÃO INLINE — as estrelinhas na própria tela de acompanhamento abrem

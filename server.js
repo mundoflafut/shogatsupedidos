@@ -2284,6 +2284,7 @@ function sendJSON(res, status, obj) {
   const body = JSON.stringify(obj);
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS'
@@ -4711,7 +4712,7 @@ function estimateDeliveryWindow(order, cfg) {
     if (!byTok) { newTok = nxIssueToken(customer); writeJSON(CUSTOMERS_FILE, customers); }
     const orders = readJSON(ORDERS_FILE).filter(o => normalizePhone(o.phone) === p)
       .sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)))
-      .map(o => ({ id: o.id, ticketNumber: o.ticketNumber, createdAt: o.createdAt, status: o.status, items: o.items, total: o.total, mode: o.mode, payMethod: o.payMethod }));
+      .map(o => ({ id: o.id, ticketNumber: o.ticketNumber, createdAt: o.createdAt, status: o.status, items: o.items, total: o.total, mode: o.mode, payMethod: o.payMethod, name: o.name, address: (typeof o.address === 'string' ? o.address : undefined), readyForPickup: o.readyForPickup, receivedByCustomer: o.receivedByCustomer }));
     return sendJSON(res, 200, newTok ? { orders, token: newTok } : { orders });
   }
 
@@ -4731,11 +4732,11 @@ function estimateDeliveryWindow(order, cfg) {
   // ── POST /api/customer/update — cliente edita o próprio cadastro (nome / endereço salvo) ──
   if (pathname === '/api/customer/update' && req.method === 'POST') {
     try {
-      const { phone, pin, name, lastAddress } = await readBody(req);
+      const { phone, pin, token, name, lastAddress } = await readBody(req);
       const p = normalizePhone(phone);
       const customers = readJSON(CUSTOMERS_FILE);
       const customer = findCustomer(customers, p);
-      if (!customer || customer.pinHash !== hashPin(p, pin)) return sendJSON(res, 401, { error: 'Não autorizado.' });
+      if (!customer || !(nxTokenOk(customer, token) || customer.pinHash === hashPin(p, pin))) return sendJSON(res, 401, { error: 'Sessão expirada. Digite sua senha de 4 dígitos.' });
       if (name && name.trim()) customer.name = String(name).trim().slice(0, 80);
       if (lastAddress !== undefined) customer.lastAddress = lastAddress ? String(lastAddress).slice(0, 200) : customer.lastAddress;
       writeJSON(CUSTOMERS_FILE, customers);
