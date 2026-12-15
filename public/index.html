@@ -1115,6 +1115,8 @@ button:active, .btn:active, [role="button"]:active, .pay-opt:active, .cat-tab:ac
 <div class="success-screen" id="success-screen">
   <div class="ss-wrap">
 
+    <div id="ss-order-switch" style="display:none;gap:8px;flex-wrap:wrap;margin:0 0 12px;"></div>
+
     <div class="ss-card d1" style="text-align:center;padding-bottom:22px;">
       <svg class="success-icon" viewBox="0 0 60 60">
         <circle class="sc-circle" cx="30" cy="30" r="26"/>
@@ -1798,6 +1800,7 @@ const ACCOUNT_PANEL_TITLES = { history: 'Meus Pedidos', reservations: 'Reserva d
 function toggleAccountPanel(which) {
   const histP = document.getElementById('account-history-panel'), editP = document.getElementById('account-edit-panel'), loyP = document.getElementById('account-loyalty-panel'), resP = document.getElementById('account-reservations-panel');
   const showHist = which === 'history' && histP.style.display === 'none';
+  try { nxHistPinShow(!(customer && customer.token)); if (showHist && customer && customer.token) setTimeout(loadAccountHistory, 0); } catch (e) {}
   const showEdit = which === 'edit' && editP.style.display === 'none';
   const showLoy = which === 'loyalty' && loyP.style.display === 'none';
   const showRes = which === 'reservations' && resP.style.display === 'none';
@@ -1859,26 +1862,95 @@ async function renderLoyaltyPanel() {
 }
 
 async function loadAccountHistory() {
-  const pin = document.getElementById('acc-history-pin').value.trim();
+  const pinEl = document.getElementById('acc-history-pin');
+  const pin = pinEl ? pinEl.value.trim() : '';
   const listEl = document.getElementById('account-history-list');
-  if (!customer || pin.length !== 4) { listEl.innerHTML = '<p class="hint" style="color:var(--red-lt);">Digite sua senha de 4 dígitos.</p>'; return; }
+  const tok = customer && customer.token ? customer.token : '';
+  if (!customer || (!tok && pin.length !== 4)) { listEl.innerHTML = '<p class="hint" style="color:var(--red-lt);">Digite sua senha de 4 dígitos.</p>'; return; }
   listEl.innerHTML = '<p class="hint">Carregando...</p>';
   try {
-    const r = await fetch(`/api/customer/orders?phone=${encodeURIComponent(customer.phone)}&pin=${encodeURIComponent(pin)}`);
+    const auth = tok ? `token=${encodeURIComponent(tok)}` : `pin=${encodeURIComponent(pin)}`;
+    const r = await fetch(`/api/customer/orders?phone=${encodeURIComponent(customer.phone)}&${auth}`);
     const data = await r.json();
-    if (!r.ok) { listEl.innerHTML = `<p class="hint" style="color:var(--red-lt);">${esc(data.error||'Senha incorreta.')}</p>`; return; }
+    if (!r.ok) {
+      if (tok && r.status === 401) { customer.token = ''; saveCustomerSession(); nxHistPinShow(true); }
+      listEl.innerHTML = `<p class="hint" style="color:var(--red-lt);">${esc(data.error||'Senha incorreta.')}</p>`; return;
+    }
+    if (data.token && customer && !customer.token) { customer.token = data.token; saveCustomerSession(); }
+    nxHistPinShow(!(customer && customer.token));
     if (!data.orders.length) { listEl.innerHTML = '<p class="hint">Você ainda não fez nenhum pedido.</p>'; return; }
-    const statusLabel = { novo:'🆕 Recebido', preparando:'👨‍🍳 Preparando', pronto:'🛵 A caminho / pronto', entregue:'✅ Entregue', cancelado:'⛔ Cancelado' };
-    listEl.innerHTML = data.orders.map(o => `
+    window.__nxHist = data.orders;
+    const statusLabel = { novo:'🆕 Recebido', preparando:'👨‍🍳 Preparando', pronto:'🛵 A caminho / pronto', saiu:'🛵 A caminho', entregue:'✅ Entregue', cancelado:'⛔ Cancelado' };
+    listEl.innerHTML = data.orders.map((o, ix) => `
       <div style="border-bottom:1px solid var(--border);padding:10px 0;">
         <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
           <span>${new Date(o.createdAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>
           <span>${statusLabel[o.status]||o.status}</span>
         </div>
         <div style="font-size:13px;margin:4px 0;">${(o.items||[]).map(i=>`${i.qty}x ${esc(i.name)}`).join(', ')}</div>
-        <div style="font-size:13px;font-weight:600;color:var(--gold);">R$ ${Number(o.total).toFixed(2).replace('.', ',')}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:13px;font-weight:600;color:var(--gold);">R$ ${Number(o.total).toFixed(2).replace('.', ',')}</span>
+          <button class="btn secondary sm" style="width:auto;padding:6px 12px;" onclick="reorderFromHistory(${ix})">🔁 Pedir novamente</button>
+        </div>
       </div>`).join('');
   } catch (e) { listEl.innerHTML = '<p class="hint" style="color:var(--red-lt);">Erro de conexão.</p>'; }
+}
+function nxHistPinShow(show) {
+  const pinEl = document.getElementById('acc-history-pin');
+  if (!pinEl) return;
+  const grp = pinEl.closest('.form-group');
+  if (grp) grp.style.display = show ? '' : 'none';
+  const btn = document.querySelector('#account-history-panel button[onclick="loadAccountHistory()"]');
+  if (btn) btn.style.display = show ? '' : 'none';
+}
+function nxNorm(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function nxFindMenuItem(name) {
+  const n = nxNorm(name);
+  for (const sec of (menu || [])) {
+    const items = sec.items || [];
+    for (let i = 0; i < items.length; i++) {
+      if (nxNorm(items[i].name) === n) return { key: sec.id + '-' + i, item: items[i] };
+    }
+  }
+  return null;
+}
+function nxReorderMsg(html) {
+  let d = document.getElementById('nx-reorder-msg');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'nx-reorder-msg';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:99999;background:#1c1c1c;color:#fff;border:1px solid var(--gold,#c9a24b);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:45vh;overflow:auto;';
+    d.onclick = () => { d.style.display = 'none'; };
+    document.body.appendChild(d);
+  }
+  d.innerHTML = html; d.style.display = 'block';
+  clearTimeout(d._t); d._t = setTimeout(() => { d.style.display = 'none'; }, 9000);
+}
+function reorderFromHistory(ix) {
+  const o = (window.__nxHist || [])[ix];
+  if (!o) return;
+  const added = [], missing = [], changed = [];
+  for (const it of (o.items || [])) {
+    const f = nxFindMenuItem(it.name);
+    const qty = Math.max(1, parseInt(it.qty) || 1);
+    if (!f || f.item.available === false || (f.item.variants && f.item.variants.length)) { missing.push(it.name); continue; }
+    const key = f.key;
+    const price = effectivePrice(f.item, key);
+    if (!cart[key]) cart[key] = { baseKey: key, name: f.item.name, price, stations: stationsForItemKey(key, f.item), qty: 0 };
+    cart[key].price = price;
+    cart[key].qty += qty;
+    added.push(f.item.name);
+    if (it.price != null && Math.abs(Number(it.price) - Number(price)) > 0.009) {
+      changed.push(`${esc(f.item.name)}: R$ ${Number(it.price).toFixed(2).replace('.', ',')} → <b>R$ ${Number(price).toFixed(2).replace('.', ',')}</b>`);
+    }
+  }
+  if (!added.length) { nxReorderMsg('😕 Nenhum item desse pedido está disponível no cardápio agora.' + (missing.length ? '<br>Indisponível: ' + missing.map(esc).join(', ') : '')); return; }
+  updateCartUI(); renderMenu();
+  try { if (typeof closeAccountScreen === 'function') closeAccountScreen(); } catch (e) {}
+  openCart();
+  let m = `✅ ${added.length} item(ns) adicionado(s) com os <b>preços atuais</b> do cardápio.`;
+  if (changed.length) m += '<br>💲 Preço novo: ' + changed.join('; ');
+  if (missing.length) m += '<br>⚠️ Não encontrado/indisponível: ' + missing.map(esc).join(', ') + ' (escolha de novo no cardápio).';
+  nxReorderMsg(m);
 }
 
 // v94 — "Minhas Reservas" no app do cliente (mesmo padrão de loadAccountHistory acima, card com
@@ -2650,27 +2722,90 @@ async function loadConfig() {
 // Agora, ao abrir o site, confere se o último pedido salvo (localStorage) ainda está ativo e,
 // se estiver, restaura o estado pra mostrar o atalho de novo — sem abrir a tela cheia sozinho,
 // só deixa o atalho disponível pra quem quiser conferir.
+// ── Vários pedidos ativos: cada pedido fica guardado no aparelho e todos aparecem na tela ──
+let trackedOrders = [];
+function nxLoadSaved(){ try{ const a = JSON.parse(localStorage.getItem('shogatsu_orders')||'[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function nxSaveSaved(a){ try{ localStorage.setItem('shogatsu_orders', JSON.stringify(a.slice(-10))); }catch(e){} }
+function nxRememberOrder(o){
+  const a = nxLoadSaved().filter(x => x && x.id !== o.id && Date.now() - Number(x.t||0) < 864e5);
+  a.push({ ...o, t: Date.now() });
+  nxSaveSaved(a);
+}
+function nxRenderSwitch(){
+  const box = document.getElementById('ss-order-switch');
+  if(!box) return;
+  if(trackedOrders.length < 2){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'flex';
+  box.innerHTML = trackedOrders.map(o => {
+    const on = o.id === currentOrderId;
+    const lb = STATUS_LABEL_SHORT[o.status] || 'Em andamento';
+    return `<button type="button" onclick="nxOpenTracked('${o.id}')" style="flex:1 1 auto;min-width:130px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;border:1px solid ${on?'var(--gold,#e3bd6a)':'rgba(255,255,255,.15)'};background:${on?'rgba(227,189,106,.18)':'rgba(255,255,255,.04)'};color:${on?'var(--gold,#e3bd6a)':'#f5ede0'};">Pedido ${o.ticket?('#'+o.ticket):'(aguardando)'}<br><span style="font-size:11px;font-weight:500;opacity:.85;">${lb}</span></button>`;
+  }).join('');
+}
+async function nxOpenTracked(id){
+  const sv = trackedOrders.find(x => x.id === id);
+  if(!sv) return;
+  const d = sv.data || {}, snap = sv.snap || {};
+  currentOrderId = id;
+  currentOrderTotal = d.total != null ? d.total : snap.total;
+  currentOrderMode = d.mode || snap.mode;
+  currentOrderCreatedAt = d.createdAt || snap.createdAt;
+  currentOrderTicket = sv.ticket || d.ticketNumber || snap.ticket || null;
+  currentOrderStatus = sv.status || d.status || 'novo';
+  lastTrackedStatus = currentOrderStatus;
+  currentOrderPayMethod = d.payMethod || snap.payMethod;
+  currentOrderItems = (snap.items && snap.items.length) ? snap.items : (d.items || []);
+  currentOrderName = snap.name || '';
+  currentOrderAddress = snap.address || '';
+  const payLabels = { pix: '🏧 PIX', credito: '💳 Cartão de Crédito', debito: '💳 Cartão de Débito', dinheiro: '💰 Dinheiro' };
+  const set = (i, v) => { const el = document.getElementById(i); if(el) el.textContent = v; };
+  set('success-order-id', currentOrderTicket ? '#' + currentOrderTicket : '⏳');
+  set('ss-addr-name', currentOrderName);
+  set('ss-addr-line', currentOrderMode === 'delivery' ? (currentOrderAddress || 'Endereço informado no pedido') : 'Retirada no restaurante');
+  const pc = document.getElementById('ss-pay-chosen'); if(pc) pc.innerHTML = `<b>${payLabels[currentOrderPayMethod] || currentOrderPayMethod || ''}</b>`;
+  const il = document.getElementById('ss-items-list'); if(il) il.innerHTML = (currentOrderItems||[]).map(i => `<b>${i.qty}x</b> ${esc(i.name)}`).join('<br>');
+  set('ss-total-val', `R$ ${Number(currentOrderTotal||0).toFixed(2).replace('.', ',')}`);
+  if(currentOrderCreatedAt) startCountdown(currentOrderCreatedAt);
+  startTracking(id);
+  renderOrderTrackFloat();
+  nxRenderSwitch();
+}
+async function nxRefreshTracked(){
+  for(const o of trackedOrders){
+    try{
+      const r = await fetch('/api/track/' + o.id);
+      if(!r.ok) continue;
+      const d = await r.json();
+      o.status = d.status; o.data = d; if(d.ticketNumber) o.ticket = d.ticketNumber;
+      if(o.id === currentOrderId){ currentOrderStatus = d.status; }
+    }catch(e){}
+  }
+  nxRenderSwitch();
+  if(currentOrderId) renderOrderTrackFloat();
+}
+setInterval(() => { if(trackedOrders.length > 1) nxRefreshTracked(); }, 10000);
 async function restoreActiveOrderTracking(){
   if(currentOrderId) return; // já tem um pedido "vivo" nessa mesma sessão (acabou de pedir agora)
-  let saved = null;
+  let list = nxLoadSaved(), saved = null;
   try{ saved = JSON.parse(localStorage.getItem('shogatsu_last_order')||'null'); }catch(e){}
-  if(!saved || !saved.id) return;
-  try{
-    const r = await fetch('/api/track/'+saved.id);
-    if(!r.ok) return;
-    const data = await r.json();
-    if(data.status === 'entregue' || data.status === 'cancelado') return; // pedido já encerrado, não precisa de atalho
-    currentOrderId = saved.id;
-    currentOrderTotal = data.total;
-    currentOrderMode = data.mode;
-    currentOrderCreatedAt = data.createdAt;
-    currentOrderTicket = data.ticketNumber || null;
-    currentOrderStatus = data.status;
-    lastTrackedStatus = data.status;
-    renderOrderTrackFloat();
-    document.getElementById('order-track-float').classList.add('visible');
-    startTracking(saved.id); // volta a acompanhar em tempo real, igual quando o pedido é feito na hora
-  }catch(e){}
+  if(saved && saved.id && !list.some(x => x && x.id === saved.id)) list.push({ id: saved.id, t: Date.now() });
+  const out = [];
+  for(const it of list){
+    if(!it || !it.id) continue;
+    try{
+      const r = await fetch('/api/track/' + it.id);
+      if(!r.ok) continue;
+      const d = await r.json();
+      if(d.status === 'entregue' || d.status === 'cancelado') continue; // já encerrado
+      out.push({ id: it.id, status: d.status, ticket: d.ticketNumber || null, snap: it.snap || {}, data: d, t: it.t });
+    }catch(e){}
+  }
+  if(!out.length) return;
+  out.sort((a,b) => new Date((a.data||{}).createdAt||0) - new Date((b.data||{}).createdAt||0));
+  trackedOrders = out;
+  nxSaveSaved(out.map(x => ({ id: x.id, snap: x.snap, t: x.t || Date.now() })));
+  await nxOpenTracked(out[out.length - 1].id);
+  document.getElementById('order-track-float').classList.add('visible');
 }
 
 // ═══════════════════════════════════════════
@@ -3682,6 +3817,7 @@ async function placeOrder() {
   currentOrderLat = order.customerLat || null;
   currentOrderLng = order.customerLng || null;
   try{ localStorage.setItem('shogatsu_last_order', JSON.stringify({ id: order.id, reviewed:false })); }catch(e){}
+  try{ const nxSnap = { name, address, items, payMethod, mode, total, createdAt: order.createdAt, ticket: order.ticketNumber || null }; nxRememberOrder({ id: order.id, snap: nxSnap }); trackedOrders = trackedOrders.filter(x => x.id !== order.id); trackedOrders.push({ id: order.id, status: 'novo', ticket: order.ticketNumber || null, snap: nxSnap, data: { total, mode, payMethod, createdAt: order.createdAt, status: 'novo' } }); nxRenderSwitch(); }catch(e){}
   try{ localStorage.setItem('shogatsu_repeat_order', JSON.stringify({ items, mode, payMethod })); }catch(e){}
   currentOrderCreatedAt = order.createdAt;
   currentOrderStatus = 'novo';
@@ -3918,7 +4054,7 @@ function startTracking(id) {
         // pedindo pro cliente confirmar uma coisa que a loja já tinha fechado. Agora só mostra
         // enquanto está "saiu para entrega" — assim que vira "entregue" (seja pelo cliente
         // clicando ou pelo admin confirmando no painel), a mensagem some.
-        const canReview = (data.status === 'saiu') && !data.receivedByCustomer && !data.review;
+        const canReview = (data.status === 'saiu' || (data.mode === 'retirada' && data.readyForPickup && data.status === 'preparando')) && !data.receivedByCustomer && !data.review;
         receivedBtn.style.display = canReview ? 'block' : 'none';
         if (ratingCard) ratingCard.style.display = canReview ? 'block' : 'none';
         if (canReview) refreshPendingReviewBadge();
@@ -4145,7 +4281,8 @@ function renderOrderTrackFloat() {
   const timeTextFloat = currentOrderMode === 'retirada' ? (cfg.timeRetirada || cfg.time) : cfg.time;
   const eta = currentOrderCreatedAt ? estimateDeliveryWindowClient(currentOrderCreatedAt, timeTextFloat) : '';
   const orderLabel = currentOrderTicket ? `Pedido nº ${currentOrderTicket}` : `Pedido (aguardando confirmação)`;
-  document.getElementById('otf-status').textContent = `${orderLabel} · ${statusText}`;
+  const nxN = trackedOrders.filter(x => x.status !== 'entregue' && x.status !== 'cancelado').length;
+  document.getElementById('otf-status').textContent = `${orderLabel} · ${statusText}${nxN > 1 ? ' · ' + nxN + ' pedidos' : ''}`;
   document.getElementById('otf-total-eta').innerHTML = `R$ ${Number(currentOrderTotal).toFixed(2).replace('.', ',')}${eta ? `<br><span style="font-size:10px;font-weight:400;">${eta}</span>` : ''}`;
   updateHeaderTrackBtn();
 }

@@ -144,6 +144,11 @@ module.exports = function createNexoroSync(deps) {
       const o = orders.find((x) => x.id === id);
       if (!o) { results.push({ id, error: 'pedido não encontrado' }); continue; }
       const target = STATUS_IN[String(u.status || '')];
+      // Retirada: "pronto" no PDV libera o botão "Recebi meu pedido" no app do cliente.
+      if (String(u.status || '') === 'pronto' && o.mode === 'retirada' && !o.readyForPickup && !FINAL.has(o.status)) {
+        o.readyForPickup = true; o.readyAt = new Date().toISOString(); changed = true;
+        try { broadcast('order-updated', o); } catch (e) { /* SSE é opcional */ }
+      }
       if (!target) { results.push({ id, error: 'status inválido' }); continue; }
 
       // número do pedido no PDV (se vier junto)
@@ -192,6 +197,25 @@ module.exports = function createNexoroSync(deps) {
     return sendJSON(res, 200, { success: true });
   }
 
+  // Pedidos em que o cliente tocou em "Recebi" (retirada ou entrega) e o PDV ainda não foi avisado.
+  function receivedList(res) {
+    const orders = readJSON(ORDERS_FILE);
+    const list = orders.filter((o) => o.receivedByCustomer && o.nexoro && o.nexoro.ackedAt && !o.nexoro.receivedAckedAt)
+      .map((o) => ({ id: o.id, localId: (o.nexoro && o.nexoro.localId) || '', receivedAt: o.receivedAt || null, mode: o.mode || null }));
+    return sendJSON(res, 200, { success: true, orders: list });
+  }
+  async function receivedAck(req, res) {
+    const body = await readBody(req);
+    const ids = new Set((Array.isArray(body.ids) ? body.ids : []).map(String));
+    const orders = readJSON(ORDERS_FILE);
+    let n = 0;
+    for (const o of orders) {
+      if (ids.has(o.id) && o.nexoro && !o.nexoro.receivedAckedAt) { o.nexoro.receivedAckedAt = new Date().toISOString(); n++; }
+    }
+    if (n) writeJSON(ORDERS_FILE, orders);
+    return sendJSON(res, 200, { success: true, marked: n });
+  }
+
   /** Retorna true se tratou a requisição. */
   async function handle(req, res, pathname, query) {
     if (!pathname.startsWith('/api/sync/')) return false;
@@ -202,6 +226,8 @@ module.exports = function createNexoroSync(deps) {
       if (pathname === '/api/sync/ack' && req.method === 'POST') { await ack(req, res); return true; }
       if (pathname === '/api/sync/status' && req.method === 'POST') { await status(req, res); return true; }
       if (pathname === '/api/sync/tracking' && req.method === 'POST') { await tracking(req, res); return true; }
+      if (pathname === '/api/sync/received' && req.method === 'GET') { receivedList(res); return true; }
+      if (pathname === '/api/sync/received-ack' && req.method === 'POST') { await receivedAck(req, res); return true; }
       if (pathname === '/api/sync/reviews' && req.method === 'GET') { sendJSON(res, 200, { success: true, reviews: [] }); return true; }
       if (pathname === '/api/sync/media' && req.method === 'GET') { sendJSON(res, 200, { success: true, names: [] }); return true; }
       sendJSON(res, 404, { success: false, error: 'rota de sincronização não existe' });

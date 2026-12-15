@@ -1162,6 +1162,18 @@ function configWritePermissionCheck(session, body) {
 // Mantém só dígitos no telefone, pra "22999991234" e "(22) 99999-1234" serem o mesmo cliente.
 function normalizePhone(phone) { return String(phone || '').replace(/\D/g, ''); }
 
+// Sessão do cliente logado: token aleatório guardado só como hash (sha256), até 5 por cliente.
+function nxIssueToken(customer) {
+  const tok = crypto.randomBytes(24).toString('hex');
+  const h = crypto.createHash('sha256').update(tok).digest('hex');
+  customer.tokens = (Array.isArray(customer.tokens) ? customer.tokens : []).concat(h).slice(-5);
+  return tok;
+}
+function nxTokenOk(customer, tok) {
+  if (!customer || !tok || !Array.isArray(customer.tokens)) return false;
+  const h = crypto.createHash('sha256').update(String(tok)).digest('hex');
+  return customer.tokens.includes(h);
+}
 function hashPin(phone, pin) {
   return crypto.createHash('sha256').update(normalizePhone(phone) + ':' + String(pin) + ':shogatsu-salt').digest('hex');
 }
@@ -4587,9 +4599,10 @@ function estimateDeliveryWindow(order, cfg) {
         pinHash: hashPin(p, pin), createdAt: new Date().toISOString(),
         lastAddress: null, recovery: null
       };
+      const nxTok = nxIssueToken(customer);
       customers.push(customer);
       writeJSON(CUSTOMERS_FILE, customers);
-      return sendJSON(res, 201, { ok: true, customer: { phone: customer.phone, name: customer.name, lastAddress: null } });
+      return sendJSON(res, 201, { ok: true, customer: { phone: customer.phone, name: customer.name, lastAddress: null, token: nxTok } });
     } catch (e) { return sendJSON(res, 400, { error: 'invalid body' }); }
   }
 
@@ -4605,7 +4618,9 @@ function estimateDeliveryWindow(order, cfg) {
       const stats = customerStats(p, orders);
       const { cfg } = readConfig();
       const loyalty = loyaltyBalance(p, orders, cfg);
-      return sendJSON(res, 200, { ok: true, customer: { phone: customer.phone, name: customer.name, lastAddress: customer.lastAddress, ...stats, loyaltyPoints: loyalty.balance } });
+      const nxTok = nxIssueToken(customer);
+      writeJSON(CUSTOMERS_FILE, customers);
+      return sendJSON(res, 200, { ok: true, customer: { phone: customer.phone, name: customer.name, lastAddress: customer.lastAddress, ...stats, loyaltyPoints: loyalty.balance, token: nxTok } });
     } catch (e) { return sendJSON(res, 400, { error: 'invalid body' }); }
   }
 
@@ -4690,10 +4705,14 @@ function estimateDeliveryWindow(order, cfg) {
     const p = normalizePhone(query.phone);
     const customers = readJSON(CUSTOMERS_FILE);
     const customer = findCustomer(customers, p);
-    if (!customer || customer.pinHash !== hashPin(p, query.pin)) return sendJSON(res, 401, { error: 'Não autorizado.' });
+    const byTok = !!(customer && query.token && nxTokenOk(customer, query.token));
+    if (!customer || (!byTok && customer.pinHash !== hashPin(p, query.pin))) return sendJSON(res, 401, { error: 'Sessão expirada. Digite sua senha de 4 dígitos.' });
+    let newTok;
+    if (!byTok) { newTok = nxIssueToken(customer); writeJSON(CUSTOMERS_FILE, customers); }
     const orders = readJSON(ORDERS_FILE).filter(o => normalizePhone(o.phone) === p)
+      .sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)))
       .map(o => ({ id: o.id, ticketNumber: o.ticketNumber, createdAt: o.createdAt, status: o.status, items: o.items, total: o.total, mode: o.mode, payMethod: o.payMethod }));
-    return sendJSON(res, 200, { orders });
+    return sendJSON(res, 200, newTok ? { orders, token: newTok } : { orders });
   }
 
   // ── GET /api/customer/reservations — v94: cliente vê as PRÓPRIAS reservas (mesmo padrão de
@@ -4703,7 +4722,7 @@ function estimateDeliveryWindow(order, cfg) {
     const p = normalizePhone(query.phone);
     const customers = readJSON(CUSTOMERS_FILE);
     const customer = findCustomer(customers, p);
-    if (!customer || customer.pinHash !== hashPin(p, query.pin)) return sendJSON(res, 401, { error: 'Não autorizado.' });
+    if (!customer || !(nxTokenOk(customer, query.token) || customer.pinHash === hashPin(p, query.pin))) return sendJSON(res, 401, { error: 'Não autorizado.' });
     const reservations = readJSON(RESERVATIONS_FILE).filter(r => normalizePhone(r.phone) === p)
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     return sendJSON(res, 200, { reservations });
