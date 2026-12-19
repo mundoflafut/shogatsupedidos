@@ -2802,7 +2802,13 @@ async function nxRefreshTracked(){
       if(!r.ok) continue;
       const d = await r.json();
       o.status = d.status; o.data = d; if(d.ticketNumber) o.ticket = d.ticketNumber;
-      if(o.id === currentOrderId){ currentOrderStatus = d.status; }
+      if(o.id === currentOrderId){
+        currentOrderStatus = d.status;
+        if(d.ticketNumber && d.ticketNumber !== currentOrderTicket){
+          currentOrderTicket = d.ticketNumber;
+          const idEl = document.getElementById('success-order-id'); if(idEl) idEl.textContent = '#' + d.ticketNumber;
+        }
+      }
     }catch(e){}
   }
   nxRenderSwitch();
@@ -4086,10 +4092,12 @@ function startTracking(id) {
       lastTrackedStatus = data.status;
       currentCourierLat = data.courierLat || null;
       currentCourierLng = data.courierLng || null;
-      if (data.ticketNumber && !currentOrderTicket) {
+      // O número do pedido pode mudar depois (a loja/PDV passa o número oficial): sempre acompanha o servidor.
+      if (data.ticketNumber && data.ticketNumber !== currentOrderTicket) {
         currentOrderTicket = data.ticketNumber;
         const idEl = document.getElementById('success-order-id');
         if (idEl) idEl.textContent = '#' + data.ticketNumber;
+        try { const tr = trackedOrders.find(x => x.id === id); if (tr) { tr.ticket = data.ticketNumber; nxRenderSwitch(); } } catch (e) {}
       }
       renderStatus(data.status, data.cancelReason, data.courierName, data.paid);
       renderOrderTrackFloat();
