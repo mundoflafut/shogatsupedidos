@@ -5982,13 +5982,17 @@ function estimateDeliveryWindow(order, cfg) {
       // impressão automática já sai com o número certinho, sem ninguém precisar tocar em nada.
       if (cfg.autoAcceptOrders) {
         order.status = 'preparando';
-        let next = Number(cfg.nextTicketNumber) >= 1 && Number(cfg.nextTicketNumber) <= 200 ? Number(cfg.nextTicketNumber) : 1;
-        const activeNumbers = new Set(orders.filter(o => o.ticketNumber && !['entregue', 'cancelado'].includes(o.status)).map(o => o.ticketNumber));
-        for (let i = 0; i < 200 && activeNumbers.has(next); i++) next = next >= 200 ? 1 : next + 1;
-        order.ticketNumber = next;
-        const cfgData = readConfig();
-        cfgData.cfg.nextTicketNumber = next >= 200 ? 1 : next + 1;
-        writeJSON(CONFIG_FILE, cfgData);
+        // Com o PDV integrado (SYNC_KEY ligada) o pedido fica SEM número até o PDV confirmar o recebimento:
+        // o número oficial é o do PDV. Se o PDV não responder em 90 s, o varredor lá embaixo atribui um número do site.
+        if (!nexoroNumeroDoPdv()) {
+          let next = Number(cfg.nextTicketNumber) >= 1 && Number(cfg.nextTicketNumber) <= 200 ? Number(cfg.nextTicketNumber) : 1;
+          const activeNumbers = new Set(orders.filter(o => o.ticketNumber && !['entregue', 'cancelado'].includes(o.status)).map(o => o.ticketNumber));
+          for (let i = 0; i < 200 && activeNumbers.has(next); i++) next = next >= 200 ? 1 : next + 1;
+          order.ticketNumber = next;
+          const cfgData = readConfig();
+          cfgData.cfg.nextTicketNumber = next >= 200 ? 1 : next + 1;
+          writeJSON(CONFIG_FILE, cfgData);
+        }
       }
 
       orders.unshift(order);
@@ -6100,6 +6104,8 @@ function estimateDeliveryWindow(order, cfg) {
           }
           order.ticketNumber = n;
         }
+      } else if (status === 'preparando' && !order.ticketNumber && nexoroNumeroDoPdv() && !(order.nexoro && order.nexoro.ackedAt) && (Date.now() - new Date(order.createdAt || 0).getTime()) < 90000) {
+        // PDV integrado: espera o número oficial do PDV (chega em segundos); não inventa número do site.
       } else if (status === 'preparando' && !order.ticketNumber) {
         // Loja aceitou o pedido sem escolher um número manualmente — atribui o próximo da fila (1 a 200, cíclico),
         // pulando qualquer número que já esteja em uso por outro pedido ainda em andamento.
@@ -6510,6 +6516,31 @@ async function checkScheduledPush() {
     if (changed) writeJSON(SCHEDULED_PUSH_FILE, list);
   } catch (e) { console.error('⚠️  Checador de push agendado:', e.message); }
 }
+// ── Número do pedido vindo do PDV ──
+// Com a integração NEXORO ligada (SYNC_KEY), o número exibido é o do PDV. Pedido sem número há mais de 90 s
+// (PDV desligado/sem internet) recebe um número do site, só para o cliente não ficar sem número.
+function nexoroNumeroDoPdv() { return String(process.env.SYNC_KEY || '').length >= 24; }
+function nexoroVarrerSemNumero() {
+  try {
+    if (!nexoroNumeroDoPdv()) return;
+    const orders = readJSON(ORDERS_FILE);
+    const pend = orders.filter(o => !o.ticketNumber && ['preparando', 'saiu'].includes(o.status) && (Date.now() - new Date(o.createdAt || 0).getTime()) >= 90000);
+    if (!pend.length) return;
+    const cfgData = readConfig();
+    let next = Number(cfgData.cfg.nextTicketNumber) >= 1 && Number(cfgData.cfg.nextTicketNumber) <= 200 ? Number(cfgData.cfg.nextTicketNumber) : 1;
+    for (const o of pend.reverse()) {
+      const activeNumbers = new Set(orders.filter(x => x.ticketNumber && !['entregue', 'cancelado'].includes(x.status)).map(x => x.ticketNumber));
+      for (let i = 0; i < 200 && activeNumbers.has(next); i++) next = next >= 200 ? 1 : next + 1;
+      o.ticketNumber = next;
+      next = next >= 200 ? 1 : next + 1;
+      try { broadcast('order-updated', o); } catch (e) { /* SSE é opcional */ }
+    }
+    cfgData.cfg.nextTicketNumber = next;
+    writeJSON(CONFIG_FILE, cfgData);
+    writeJSON(ORDERS_FILE, orders);
+  } catch (e) { console.warn('[nexoro] varredor de número:', e && e.message || e); }
+}
+setInterval(nexoroVarrerSemNumero, 15 * 1000);
 setInterval(checkScheduledPush, 60 * 1000);
 
 // v134 — BUG CORRIGIDO ("página não está funcionando" / HTTP 503 logo depois do deploy, log
